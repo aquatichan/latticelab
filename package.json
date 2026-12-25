@@ -1,0 +1,1 @@
+{"description":"Auxetic insole lattice screening: Gibson-Ashby analytic model, Pareto frontier, uncertainty. Static, offline, no dependencies.","name":"latticelab","private":true,"scripts":{"test":"node --test"},"version":"1.0.0"}

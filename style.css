@@ -1,0 +1,38 @@
+:root{--bg:#0d1117;--card:#161b22;--ink:#e6edf3;--muted:#9aa7b4;--accent:#3fb9a8;--accent2:#e8b34b;--bad:#e06c5b;--line:#2a323d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 20px}
+header{padding-top:36px} h1{font-size:2.4rem;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);max-width:46rem}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.wide{grid-column:1/-1} h2{margin-top:0;font-size:1.15rem} h3{font-size:1rem}
+label{display:block;margin:14px 0;font-weight:600}
+label span{color:var(--accent);font-weight:700}
+label small{display:block;color:var(--muted);font-weight:400}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select{width:100%;padding:8px;border-radius:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.tag{font-size:.72rem;background:#22303a;color:var(--accent);border-radius:20px;padding:2px 9px;vertical-align:middle}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.metric b{display:block;font-size:1.35rem;color:var(--accent)}
+.metric small{color:var(--muted)}
+.flags{color:var(--bad);min-height:1.4em;margin-top:8px;font-weight:600}
+.note{color:var(--muted);font-size:.92rem}
+button{background:var(--accent);color:#06231e;border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+canvas{width:100%;max-width:100%;height:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:12px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+tbody tr{cursor:pointer} tbody tr:hover{background:#1c242e}
+a{color:var(--accent)} footer{color:var(--muted);padding:18px 20px 34px;font-size:.88rem}
+#lattice{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}table{display:block;overflow-x:auto;max-width:100%;font-size:.72rem}th,td{padding:4px 3px}}
+
+.card{min-width:0}
+#frontierTable{overflow-x:auto;max-width:100%}
+table{max-width:100%}
+
+body{overflow-wrap:break-word}
+a{overflow-wrap:anywhere}
