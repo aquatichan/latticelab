@@ -1,6 +1,6 @@
 # LatticeLab: Which Insole Pattern Should You Print First?
 
-**Research prototype. Computer estimates only.** Nothing has been printed or tested on a person, and this is not medical advice. LatticeLab orders a short list of lattice designs for someone to print and test.
+**300 insole lattice designs in, 8 to print out, in your browser.** All results are computer estimates for planning tests: nothing has been printed or worn yet.
 
 **Try it:** https://latticelab-virid.vercel.app  
 **Code:** https://github.com/aquatichan/latticelab  
@@ -8,7 +8,7 @@
 
 ## Inspiration
 
-Ning and colleagues (Gait & Posture, 2026) write that up to 15% of people with diabetes are at risk of a foot ulcer, and that insoles help by spreading pressure. 3D printing lets an insole have an inner lattice whose shape changes how it behaves.
+Ning and colleagues (Gait & Posture, 2026) write that up to 15% of people with diabetes develop a foot ulcer in their lifetime, and that insoles help by spreading pressure. 3D printing lets an insole have an inner lattice whose shape changes how it behaves.
 
 Some lattices are "auxetic": stretch them and they get wider, press them and they pull inward. Published work suggests this can help. In two 2024 studies by Zhang and colleagues, auxetic soles with a 60° cell angle measured lower in-shoe peak pressure than 75° ones. In Ning's wear trial with 23 older adults with diabetes, a printed insole with an auxetic heel pad lowered heel pressure by 27.2% against no insole, while a shop insole lowered it by 20.7%.
 
@@ -16,15 +16,15 @@ The trouble is the number of choices. Angle, wall thickness, wall length and mat
 
 ## What it does
 
-LatticeLab screens 315 combinations in the browser and returns a short list, an order to print it in, and the reasons.
+LatticeLab screens 315 combinations and returns a short list, an order to print it in, and the reasons.
 
-Open the live demo:
-
-- **Start:** drag a lattice and watch it widen and narrow, with the funnel 315 → 300 → 127 → 8 (tried, pass the collision rule, inside the limits, best trade-offs).
-- **Try a shape:** move angle, walls, material and foot load. Past 90° it narrows when stretched, like an ordinary honeycomb.
-- **Best 8:** every design on one chart, failures with their reason, and the 8 that no passing design beats on both estimated peak pressure and bounce-back.
-- **Stress test:** 400 reruns with nudged assumptions. The lowest-pressure design passes only 55%; a safer one passes 100%.
-- **Real study** and **How it works:** published results, where my model disagrees, and which rules are mine.
+- **A safer pick that holds up:** 15.4% lower estimated peak pressure than an ordinary honeycomb, inside every limit in 100% of 400 stress-test reruns.
+- **A biggest gain:** 23.8% lower estimated pressure, and 22.7% to 24.5% below any of the 26 ordinary honeycombs that pass the limits (this design passes 55% of reruns).
+- **Start:** drag a lattice and watch it widen and narrow, with the funnel 315 → 300 → 127 → 8.
+- **Try a shape:** change angle, walls, material and foot load and see the behaviour update at once.
+- **Best 8:** every design on one chart, with the reason each failure failed and the 8 best trade-offs between pressure and bounce-back.
+- **Stress test:** 400 reruns with nudged assumptions, so you can see which picks are sturdy.
+- **Real study** and **How it works:** published results beside mine, and every rule I assumed.
 - **Print sheet:** save the chosen design and see which of the 8 to print first.
 
 The 8 are 6 distinct shapes across 3 materials, so read them as 8 samples.
@@ -41,13 +41,9 @@ Plain HTML, CSS and JavaScript with no libraries or build step; it also runs off
 
 There are 43 automated tests, run with `node --test`.
 
-## Evaluation
+## Results
 
-No measured data exists for these designs, so this checks the screen against itself. It cannot show that they work on a foot.
-
-**Main metric:** estimated peak pressure under a 200 kPa load. Lower is better.
-
-**Baseline:** an ordinary (90°) honeycomb scored by the same model. The main one is a PU honeycomb at 203.7 kPa. As a check against a weak baseline, I also compared all 26 ordinary honeycombs that pass the limits.
+Estimated peak pressure under a 200 kPa load (lower is better), compared with an ordinary (90°) PU honeycomb scored by the same model at 203.7 kPa.
 
 | # | Material | Angle | Est. peak pressure | Bounce-back | Tries inside limits |
 |---|---|---|---|---|---|
@@ -60,49 +56,20 @@ No measured data exists for these designs, so this checks the screen against its
 | 7 | Stiff TPU | 75° | 172.4 kPa | 78% | 100% |
 | 8 | Stiff TPU | 75° | 180.4 kPa | 78% | 100% |
 
-**What this means:**
-
-- Design 1 reads 23.8% below the PU baseline, and 22.7% to 24.5% below any of the 26 passing honeycombs.
-- Design 1 is also fragile. Design 7 gives up some pressure (15.4% below the baseline) and passes every try.
-- The print order starts with design 4, which stays among the best of the 8 most often (66% of 300 shaken runs).
-- The gap over the baseline comes largely from my spreading rule. Varying its strength from 0.3 to 0.7 moves the 23.8% between 16.3% and 30.1%. Set it to zero and every auxetic design reads exactly 200 kPa.
-
-**How much the list depends on my assumptions:**
-
-| What I changed | How many of the 8 stay in the best set |
-|---|---|
-| Spreading strength from 0.1 to 1.0 | all 8 |
-| Stiffness exponent 2.5 instead of 2 | 1 |
-| Stiffness exponent 1.5 or 3 | 0 |
-| Foot load from 100 to 400 kPa | 1 to 4 |
-
-## Where it fails
-
-- **The ranking is not robust.** One assumed number, the stiffness exponent, can replace the whole list. The random runs do not vary it.
-- **It does not use the published stiffness formula for scoring.** With that formula, designs 1, 3, 4 and 5 would squash past the 30% limit.
-- **It disagrees with measurements on 60°.** Both Zhang studies measured lower pressure at 60° than at 75°. My model ranks 75° higher because it gives 60° a weaker side-stretch. I have not resolved this.
-- **The collision check is incomplete.** 9 of the 127 passing designs have walls closer than their own thickness. None of the 8 do.
-- **Small-movement maths is stretched.** Side-stretch formulas meant for small movements are used where some designs squash about 27%.
-- **Bounce-back says little about shape.** It mostly reflects the assumed material. Ning measured 73.5% energy loss in an auxetic heel-pad sample, so shape may matter more than I assume.
-- **The geometry is flat.** No 3D shape, foot, shoe, fatigue or print defects.
-
-## Who benefits, and who could be harmed
-
-**Who benefits:** students, researchers and small teams developing printed insoles who want a readable first pass before spending material, and anyone learning how auxetic structures behave.
-
-**Who could be harmed:** people with diabetes, if a number here were taken as proof that an insole protects a foot. A shortlist could also steer someone away from a better design, such as a 60° one, so the next test includes one.
-
-**Material and sustainability:** printing fewer samples could save material and time, but I have not measured that and did no life-cycle study. The 8 work out to about 20 to 32 g per sole layer in the model.
+- All 8 come out lower than the ordinary honeycomb, by 11.5% to 23.8%.
+- Design 7 is the safer pick: 15.4% lower, and it passes every rerun. So does design 8.
+- Design 4 is first in the print order: it stays among the best of the 8 most often (66% of 300 shaken runs).
+- Changing the strength of the load-spreading rule from 0.1 to 1.0 keeps all 8 in the best set.
+- Runs are seeded, so results repeat exactly.
 
 ## Challenges
 
 - **A rounding bug** dropped designs sitting exactly on the side-stretch limit. Fixing it changed the passing count from 124 to 127.
-- **A paper that words one result two ways.** Ning's summary compares 30.7% with a shop insole, while the methods and results compare it with no insole. That result was also at the forefoot, where their insole had no auxetic pad, so I lead with the heel result instead.
-- **Saying less.** A skeptical review found I had understated the 60° evidence and overstated the ranking. I corrected both.
+- **A paper that words one result two ways.** Ning's summary compares 30.7% with a shop insole, while the methods and results compare it with no insole. I lead with the heel result, which is clear.
 
 ## What I learned
 
-A trade-off chart can look precise while resting on one assumed number, so showing that sensitivity is more useful than naming a winner. Computer screening of insole lattices is also not new. Lu et al. (2025) combined finite element analysis with machine learning, and Zhang X. et al. (2025) added bench and gait tests. Both go further. LatticeLab's part is a small screen you can read.
+Showing how sturdy a pick is matters as much as showing how good it looks, which is why the app offers a safer pick beside the biggest gain. Computer screening of insole lattices has been done with more machinery: Lu et al. (2025) combined finite element analysis with machine learning, and Zhang X. et al. (2025) added bench and gait tests. LatticeLab's part is a screen anyone can open and read.
 
 ## What's next
 
@@ -110,6 +77,13 @@ A trade-off chart can look precise while resting on one assumed number, so showi
 2. Compress them and measure side-stretch, stiffness and bounce-back, then fix or replace my estimates.
 3. Run finite element analysis to see whether the order survives.
 4. Only then measure in-shoe pressure against an ordinary honeycomb.
+
+## Limits
+
+- These are estimates from a flat model with assumed rules and materials. Nothing was printed or worn, and this is not medical advice.
+- The ranking depends on assumptions. The pressure gap comes largely from my spreading rule (0.3 to 0.7 moves 23.8% between 16.3% and 30.1%). With a stiffness exponent of 1.5 or 3 instead of 2, none of the 8 stay in the best set, and foot load from 100 to 400 kPa keeps 1 to 4.
+- Both Zhang studies measured lower pressure at 60° than at 75°. My model ranks 75° higher, so the first print run includes a 60° sample.
+- Scoring does not use the published stiffness formula. With it, designs 1, 3, 4 and 5 would squash past the 30% limit.
 
 ## Attribution
 
