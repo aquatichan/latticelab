@@ -1,6 +1,6 @@
 # LatticeLab
 
-LatticeLab screens 300 auxetic and control insole lattices and keeps only the 8
+LatticeLab screens 300 auxetic and control insole lattices and shortlists the 8
 on the Pareto frontier — simulation proxies, no fabricated part, no clinical
 claim.
 
@@ -85,6 +85,20 @@ coefficient β = 0.5; |ν| cap 2.0 in the proxy; ν = +0.30 at 90°; the mapping
 ## Limits
 
 - No part was printed and nothing was tested on a person.
+- **The scoring does not use the published stiffness formula.** It assumes
+  E = Es·ρ². With Gibson–Ashby E₁ instead, designs 1, 3, 4 and 5 would strain
+  35%, 35%, 40% and 184%, past the 30% limit.
+- **The ranking depends on our assumptions.** With the stiffness exponent at 1.5
+  or 3, none of the 8 stay on the frontier; at 2.5, one does. Loads from 100 to
+  400 kPa keep 1 to 4 of them. The Monte Carlo does not vary either.
+- The collision rule is incomplete: 48 of the 300 have walls closer than their
+  own thickness (9 of the 127 that pass, none of the 8).
+- The 8 are 6 distinct shapes across 3 materials.
+- ν is a small-strain value, used here at up to about 29% strain.
+- The energy proxy is mostly the assumed material hysteresis. Ning et al.
+  measured 73.5% energy loss in an auxetic heel-pad sample, so structure may
+  matter.
+- Stability figures are for seed 7; other seeds move them by several points.
 - 2D analytic rib-bending model, small strain. Real cells also stretch and hinge,
   which changes magnitudes. No FEA, rate dependence, fatigue, print defects or
   foot geometry.
@@ -92,13 +106,23 @@ coefficient β = 0.5; |ν| cap 2.0 in the proxy; ν = +0.30 at 90°; the mapping
   sole simulation.
 - 23.8% moves between 16.3% and 30.1% as β goes from 0.3 to 0.7. Against any of
   the 26 controls inside the limits it is 22.7–24.5%.
-- The angle ranking is untested. 75° fills 7 of the 8 places, yet Zhang et al.
-  report their 60° sole had the highest comfort ratings, and a second study
-  (Zhang et al. 2024, Applied Sciences) simulated lower peak pressure at 60°
-  than 75°. Our model disagrees. Not reconciled.
+- The angle ranking is untested. 75° fills 7 of the 8 places, yet two studies
+  measured lower in-shoe peak pressure at 60° than at 75° (Zhang et al. 2024,
+  Frontiers in Public Health; Zhang et al. 2024, Applied Sciences, Table 4).
+  Our model disagrees. Not reconciled.
 - The animations hinge rigid ribs. ν and the proxies come from the small-strain
   formulas, not from the drawing.
 - No life-cycle analysis or recycling test was done.
+
+## Related work
+
+Computational screening of insole lattices already exists and goes further:
+Lu et al. (2025), finite element plus machine learning,
+[10.1016/j.jbiomech.2025.112674](https://doi.org/10.1016/j.jbiomech.2025.112674);
+Zhang X. et al. (2025), auxetic graded insole with finite element, bench and
+gait tests,
+[10.1177/09544119251350412](https://doi.org/10.1177/09544119251350412).
+LatticeLab's aim is narrower: a screen you can read and check in a browser.
 
 ## Sources
 

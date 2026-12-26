@@ -48,7 +48,7 @@
         return el("li", {}, [el("button", { type: "button", "data-key": data.key(o.d.design),
           on: { click: function () { store.set({ design: o.d.design }); } } }, [
           el("span", { class: "name" }, [o.n + ". " + LL.card.plainName(r), el("small", { text: r.alphaDeg + "° corners, t " + r.tOverL.toFixed(2) + ", h " + r.hOverL.toFixed(1) })]),
-          el("span", { class: "track" }, [bar("among8", o.d.stabilityAmongFrontier), bar("among124", o.d.stabilityAmongFeasible)]),
+          el("span", { class: "track" }, [bar("among8", o.d.stabilityAmongFrontier), bar("among127", o.d.stabilityAmongFeasible)]),
           el("span", { class: "num", text: ui.pct(100 * o.d.stabilityAmongFrontier) + " | " + ui.pct(100 * o.d.stabilityAmongFeasible) })
         ])]);
       }));

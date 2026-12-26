@@ -107,10 +107,12 @@ test("store: restores a session and rejects damaged values", () => {
   assert.equal(d.get().pressureKPa, 200);
 });
 
-// Every DOI that ships must be one of the seven verified references.
-test("citations: no DOI outside the verified seven anywhere we ship", () => {
+// Every DOI that ships must be a verified reference or a related work checked on PubMed.
+test("citations: no DOI outside the verified list anywhere we ship", () => {
   const ok = new Set(card.CITATIONS.map(c => c.doi).filter(Boolean));
   assert.equal(ok.size, 6); // the seventh is a book with an ISBN
+  // Related work named in README.md and writeup.md (Lu 2025; Zhang X. 2025).
+  ["10.1016/j.jbiomech.2025.112674", "10.1177/09544119251350412"].forEach(d => ok.add(d));
   const root = path.join(__dirname, "..");
   const walk = (p) => fs.statSync(p).isDirectory()
     ? fs.readdirSync(p).flatMap(f => walk(path.join(p, f))) : [p];

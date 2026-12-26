@@ -77,9 +77,9 @@
         el("div", { class: "ledger" }, [
           el("div", {}, [el("h3", { text: "From the literature" }), list([
             "ν₁₂, E₁, E₂ and relative density of the re-entrant honeycomb",
-            "Stiffness in the plane scales with (t/l)³",
+            "Stiffness in the plane scales with (t/l)³ (shown here, not used in scoring)",
             "The design angles 60°, 75°, 90° with a PU control (Zhang et al.)",
-            "30.7% lower forefoot peak pressure and 19.7% more midfoot contact than no insole (Ning et al.)"
+            "30.7% lower forefoot peak pressure and 19.7% more midfoot contact than no insole (Ning et al.; whole insole, with no auxetic pad at the forefoot)"
           ])]),
           el("div", {}, [el("h3", { text: "Ours, illustrative" }), list(mats.concat([
             "Applied pressure " + D.pressureKPa + " kPa, sole area " + D.soleAreaCm2 + " cm², layer " + D.soleThicknessCm.toFixed(1) + " cm",
@@ -91,6 +91,16 @@
         el("p", { text: "Absolute proxy values move with the illustrative entries. The claim is the shape of the frontier, the ranking inside this model, and how stable it is." }),
 
         el("h2", { text: "Limits" }), list(LL.card.LIMITS),
+
+        el("h2", { text: "Weak points found in review" }),
+        list([
+          "Scoring does not use the published stiffness formula. With it, designs 1, 3, 4 and 5 would squash past the 30% limit.",
+          "The pressure ranking rests on our own spreading rule. With the stiffness exponent at 1.5 or 3 instead of 2, none of the 8 stay in the best set.",
+          "The 8 also change with foot load: 1 to 4 of them stay in the best set between 100 and 400 kPa.",
+          "The wall-collision check is incomplete: 9 of the 127 that pass have walls closer than their own thickness. None of the 8 do.",
+          "Side-stretch uses small-movement formulas, but several designs squash by about 27%.",
+          "Bounce-back mostly reflects the assumed material value. Ning et al. measured 73.5% energy loss in an auxetic heel-pad sample, so structure may matter."
+        ]),
 
         el("h2", { text: "Next tests that could prove this wrong" }),
         el("ol", {}, [

@@ -43,7 +43,7 @@
           [pModel.root]),
         [note],
         chart("Simulated midsoles: 60° beat 75° in every region",
-          "Zhang et al. 2024, Applied Sciences. These percentages come from a finite-element simulation of walking, not from measurement. The authors report checking the simulation against in-shoe pressure from 20 healthy adults. Each compared with a 90° lattice midsole.",
+          "Zhang et al. 2024, Applied Sciences. These percentages come from a finite-element simulation of walking, not from measurement. The authors report checking the simulation against in-shoe pressure from 20 healthy adults, and those measurements were also lower at 60° than at 75°. Each compared with a 90° lattice midsole.",
           [fixedRow("study", "60°, ball of foot", "metatarsal heads", 19.68), fixedRow("ref", "75°, ball of foot", "metatarsal heads", 5.13),
            fixedRow("study", "60°, midfoot", "", 48.93), fixedRow("ref", "75°, midfoot", "", 27.13),
            fixedRow("study", "60°, heel", "", 55.25), fixedRow("ref", "75°, heel", "", 36.48)]),

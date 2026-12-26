@@ -35,7 +35,7 @@
     "The published soles cited are 3D orthogonal lattices. This 2D screen is a screening floor, not a sole simulation.",
     "Materials, load, sole size and proxy coefficients are illustrative. Absolute proxy values move with them.",
     "Strain uses a foam-scaling stiffness, E = Es·ρ², not the honeycomb (t/l)³ relation.",
-    "The angle ranking is untested. 75° fills 7 of the 8 places, yet both Zhang 2024 studies found their 60° sole did best (comfort ratings; simulated peak pressure). Our model disagrees and we have not reconciled it."
+    "The angle ranking is untested. 75° fills 7 of the 8 places, yet both Zhang 2024 studies measured lower peak pressure at 60° than at 75° (one also simulated it). Our model disagrees and we have not reconciled it."
   ];
 
   var MC_RANGES = [
@@ -137,7 +137,7 @@
   function queueCSV() {
     var rows = [[LABEL], ["print_order", "material", "alpha_deg", "t_over_l", "h_over_l",
       "peak_pressure_proxy_kPa", "energy_return_proxy_pct", "stays_on_frontier_among_8",
-      "stays_on_frontier_among_124", "draws_inside_limits"]];
+      "stays_on_frontier_among_127", "draws_inside_limits"]];
     queue().forEach(function (r, i) {
       rows.push([i + 1, r.material, r.alphaDeg, r.tOverL, r.hOverL, r.peakPressureProxyKPa,
         r.energyReturnProxyPct, r.stabilityAmong8.toFixed(3), r.stabilityAmongFeasible.toFixed(3),
