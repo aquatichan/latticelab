@@ -45,7 +45,7 @@
 
       var nu = el("output", { class: "nu" });
       var nuSign = el("p", { class: "nuSign" });
-      var readout = el("dl", { class: "pairs" });
+      var readout = el("dl", { class: "pairs" }), extra = el("dl", { class: "pairs" });
       var excluded = el("div", { class: "excluded", role: "status", hidden: true });
 
       root.appendChild(el("section", { class: "page lab" }, [
@@ -59,21 +59,21 @@
             ])
           ]),
           el("div", { class: "numbers" }, [
-            el("p", { class: "caption", text: "Side-stretch number (Poisson’s ratio, ν)" }), nu, nuSign, excluded, readout,
+            el("p", { class: "caption", text: "Side-stretch number (Poisson’s ratio, ν)" }), nu, nuSign, excluded, readout, ui.more("More numbers", [extra]),
             el("a", { class: "primary", href: "#/frontier", text: "Compare with the others" })
           ]),
           el("div", { class: "angle" }, [
             alpha.root, zones, marks,
-            el("p", { class: "fine", text: "Under 90° the side walls fold inward (re-entrant), so the pattern widens when stretched. 60°, 75° and 90° were printed by Zhang et al.; their soles are 3D, this model is flat." }),
             el("p", { class: "key fine" }, [
               el("span", { class: "k auxdeep", text: "widens a lot" }), el("span", { class: "k aux", text: "widens a little" }),
               el("span", { class: "k con", text: "narrows when stretched" }), el("span", { class: "k abstain", text: "can’t be trusted" })
-            ])
+            ]),
+            ui.more("About these angles", [el("p", { class: "fine", text: "Under 90° the side walls fold inward (re-entrant), so the pattern widens when stretched. 60°, 75° and 90° were printed by Zhang et al.; their soles are 3D, this model is flat." })])
           ]),
           el("div", { class: "knobs" }, [
-            t.root, h.root,
-            el("div", {}, [el("label", { for: "material", text: "Plastic (assumed properties)" }), material]),
-            load.root
+            ui.more("Walls, plastic and foot load", [t.root, h.root,
+              el("div", {}, [el("label", { for: "material", text: "Plastic (assumed properties)" }), material]),
+              load.root])
           ])
         ])
       ]));
@@ -94,7 +94,7 @@
         });
       }
 
-      function row(k, v) { readout.appendChild(el("dt", { text: k })); readout.appendChild(el("dd", { text: v })); }
+      function row(k, v, box) { box = box || readout; box.appendChild(el("dt", { text: k })); box.appendChild(el("dd", { text: v })); }
 
       function update() {
         var st = store.get(), d = st.design;
@@ -150,8 +150,9 @@
 
         readout.textContent = "";
         readout.hidden = isOut;
-        row("Solid share of the block (lower is lighter)", s.rhoRel === null ? "–" : s.rhoRel.toFixed(3));
-        row("How far it squashes (2–30% passes)", s.strain === null ? "–" : ui.pct(100 * s.strain, 1));
+        extra.textContent = "";
+        row("Solid share of the block (lower is lighter)", s.rhoRel === null ? "–" : s.rhoRel.toFixed(3), extra);
+        row("How far it squashes (2–30% passes)", s.strain === null ? "–" : ui.pct(100 * s.strain, 1), extra);
         row("Simulated peak pressure (lower is better)", p ? p.peakPressureKPa.toFixed(1) + " kPa" : "not screened");
         row("Simulated bounce-back (higher is better)", p ? ui.pct(p.energyReturnPct) : "not screened");
         row("Status", ui.STATUS[info.status]);

@@ -80,15 +80,6 @@
           sure.push(["Runs where none of the 127 beats it", ui.pct(100 * fs.amongAllFeasible)]);
         } else sure.push(["Frontier stability", "Not part of the 300-design screen"]);
 
-        sheet.appendChild(el("div", { class: "cols" }, [
-          block("Shape", [table(geometry)]),
-          block("Simulated results", [table(out)]),
-          block("If our guesses are off", [table(sure), el("p", { class: "fine", text: "Stability: 300 runs, seed 7, at the screen’s 200 kPa." })]),
-          block("Failed limits", [card.flags.length
-            ? el("ul", {}, card.flags.map(function (x) { return el("li", { text: x }); }))
-            : el("p", { text: "No screening limit is broken." })])
-        ]));
-
         var key = LL.data.key(st.design);
         sheet.appendChild(block("Which of the 8 to print first (most reliable at the top)", [el("p", { class: "fine noprint", text: "Swipe the table sideways on a phone. Lower peak kPa is better; higher bounce-back is better." }), el("div", { class: "scroll" }, [el("table", { class: "order" }, [
           el("thead", {}, [el("tr", {}, ["#", "Material", "α", "t/l", "h/l", "Peak kPa", "Bounce-back", "Not beaten by 8", "Tries passing"].map(function (x) {
@@ -100,14 +91,27 @@
               .map(function (x) { return el("td", { text: x }); }));
           }))
         ])])]));
+        var numbers = el("div", { class: "cols" }, [
+          block("Shape", [table(geometry)]),
+          block("Simulated results", [table(out)]),
+          block("If our guesses are off", [table(sure), el("p", { class: "fine", text: "Stability: 300 runs, seed 7, at the screen’s 200 kPa." })]),
+          block("Failed limits", [card.flags.length
+            ? el("ul", {}, card.flags.map(function (x) { return el("li", { text: x }); }))
+            : el("p", { text: "No screening limit is broken." })])
+        ]);
+        sheet.appendChild(ui.more("All numbers for this design", [numbers]));
         sheet.appendChild(block("Limits", [el("ul", { class: "fine" }, card.limits.map(function (x) { return el("li", { text: x }); }))]));
-        sheet.appendChild(block("Sources", [el("ol", { class: "fine" }, card.citations.map(function (c) {
+        sheet.appendChild(ui.more("Sources", [el("ol", { class: "fine" }, card.citations.map(function (c) {
           return el("li", { text: c.text + (c.doi ? " DOI: " + c.doi : "") });
         }))]));
         sheet.appendChild(el("p", { class: "label", text: card.label }));
       }
 
-      return { update: update };
+      // A printed sheet carries everything, folded or not.
+      function unfold() { sheet.querySelectorAll("details").forEach(function (x) { x.open = true; }); }
+      global.addEventListener("beforeprint", unfold);
+
+      return { update: update, destroy: function () { global.removeEventListener("beforeprint", unfold); } };
     }
   };
 })(window);

@@ -33,29 +33,31 @@
 
       root.appendChild(el("section", { class: "page compare" }, [
         el("h1", { tabindex: "-1", text: "What other studies found." }),
-        el("p", { class: "lead", text: "Auxetic insoles have lowered foot pressure in published work. Each chart below uses a different part, method and starting point, so none of them proves our numbers." }),
-        el("div", { class: "toggle", role: "group", "aria-label": "Design to show" }, [
-          toggle("selected", "Your pick"), toggle("best", "Lowest pressure of the 8")
-        ])
+        el("p", { class: "lead", text: "Different parts and methods, so none of these proves our numbers." })
       ].concat(
-        chart("Our model: our 8 cut peak pressure " + lo + "% to " + hi + "%",
-          "Computer estimate. Flat (2D) formula, compared with a simulated ordinary honeycomb. All bars on this page: % lower peak pressure, scale 0 to " + SCALE + "%.",
-          [pModel.root]),
-        [note],
+        chart("Measured on people: with an auxetic heel pad, heel pressure fell more",
+          "23 older adults with diabetes, walking (Ning et al. 2026). Lower heel pressure than with no insole:",
+          [fixedRow("study", "Printed insole, heel", "auxetic pad here", 27.2), fixedRow("ref", "Shop insole, heel", "", 20.7)]),
         chart("Simulated midsoles: 60° beat 75° in every region",
-          "Zhang et al. 2024, Applied Sciences. These percentages come from a finite-element simulation of walking, not from measurement. The authors report checking the simulation against in-shoe pressure from 20 healthy adults, and those measurements were also lower at 60° than at 75°. Each compared with a 90° lattice midsole.",
-          [fixedRow("study", "60°, ball of foot", "metatarsal heads", 19.68), fixedRow("ref", "75°, ball of foot", "metatarsal heads", 5.13),
+          "Zhang et al. 2024. Simulation, not measurement. Their measured pressure was also lower at 60°.",
+          [fixedRow("study", "60°, ball of foot", "", 19.68), fixedRow("ref", "75°, ball of foot", "", 5.13),
            fixedRow("study", "60°, midfoot", "", 48.93), fixedRow("ref", "75°, midfoot", "", 27.13),
            fixedRow("study", "60°, heel", "", 55.25), fixedRow("ref", "75°, heel", "", 36.48)]),
-        chart("Measured on people: with an auxetic heel pad, heel pressure fell more",
-          "Ning et al. 2026, Gait & Posture. 23 older adults with diabetes, walking. The printed insole had an auxetic pad under the heel only, plus other layers. Both insoles compared with no insole.",
-          [fixedRow("study", "Printed insole, heel", "auxetic pad here", 27.2), fixedRow("ref", "Shop insole, heel", "", 20.7)]),
-        [el("p", { class: "fine", text: "Forefoot, where the printed insole had no auxetic pad: 30.7% against 24.6% for the shop insole. The paper’s summary words 30.7% as against the shop insole; its methods and results say against no insole." })],
         [el("p", {}, ["Where we disagree: our model prefers 75° over 60°. ", el("a", { href: "#/method", text: "Why" })]),
-         el("p", { class: "fine" }, [el("a", { href: "https://doi.org/10.3390/app14125291", rel: "noopener", text: "Zhang et al., Applied Sciences 14, 5291 (2024)" }), " and ",
-           el("a", { href: "https://doi.org/10.1016/j.gaitpost.2026.110102", rel: "noopener", text: "Ning et al., Gait & Posture 125, 110102 (2026)" })]),
-         el("p", { class: "fine", text: "Our " + f.reductionPct.toFixed(1) + "% moves between " + f.reductionAcrossBetaPct[0].toFixed(1) + "% and " + f.reductionAcrossBetaPct[1].toFixed(1) +
-           "% as we vary how much side-stretch is assumed to spread load." }),
+         el("h2", { text: "Our model: our 8 cut peak pressure " + lo + "% to " + hi + "%" }),
+         el("div", { class: "toggle", role: "group", "aria-label": "Design to show" }, [
+           toggle("selected", "Your pick"), toggle("best", "Lowest pressure of the 8")
+         ]),
+         el("ul", { class: "versus" }, [pModel.root]), note,
+         ui.more("Study details and sources", [
+           el("p", { class: "fine", text: "All bars on this page: % lower peak pressure, scale 0 to " + SCALE + "%. Ours is a flat (2D) computer estimate against a simulated ordinary honeycomb." }),
+           el("p", { class: "fine", text: "Ning: the printed insole had an auxetic pad under the heel only, plus other layers. At the forefoot, with no auxetic pad: 30.7% against 24.6% for the shop insole. The paper’s summary words 30.7% as against the shop insole; its methods and results say against no insole." }),
+           el("p", { class: "fine", text: "Zhang: finite-element simulation of walking, compared with a 90° lattice midsole. The authors report checking it against in-shoe pressure from 20 healthy adults." }),
+           el("p", { class: "fine", text: "Our " + f.reductionPct.toFixed(1) + "% moves between " + f.reductionAcrossBetaPct[0].toFixed(1) + "% and " + f.reductionAcrossBetaPct[1].toFixed(1) +
+             "% as we vary how much side-stretch is assumed to spread load." }),
+           el("p", { class: "fine" }, [el("a", { href: "https://doi.org/10.3390/app14125291", rel: "noopener", text: "Zhang et al., Applied Sciences 14, 5291 (2024)" }), " and ",
+             el("a", { href: "https://doi.org/10.1016/j.gaitpost.2026.110102", rel: "noopener", text: "Ning et al., Gait & Posture 125, 110102 (2026)" })])
+         ]),
          el("a", { class: "primary", href: "#/export", text: "Make the print sheet" })])));
 
       function update() {

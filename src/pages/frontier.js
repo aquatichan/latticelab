@@ -79,7 +79,7 @@
 
       root.appendChild(el("section", { class: "page frontier" }, [
         el("h1", { tabindex: "-1", text: "These " + f.frontier.length + " are the best trade-offs." }),
-        el("p", { class: "lead", text: "Each dot is one pattern. Further left means less peak pressure on the foot; higher means more energy bounces back. No passing pattern beats a numbered one on both at once (a Pareto frontier)." }),
+        el("p", { class: "lead", text: "Each dot is one pattern. Left is less pressure, up is more bounce-back. Nothing that passed beats a numbered one on both." }),
         el("p", { class: "funnelLine num", text: f.combos + " combinations → " + f.excluded + " unbuildable → " +
           f.evaluated + " simulated → " + f.feasible + " passed → " + f.frontier.length + " best" }),
         el("div", { class: "split" }, [
@@ -89,17 +89,19 @@
               el("span", { class: "k auxdeep", text: "widens a lot when stretched" }), el("span", { class: "k aux", text: "widens a little" }),
               el("span", { class: "k con", text: "ordinary honeycomb (90°)" }), el("span", { class: "k abstain", text: "fails a limit" })
             ]),
-            el("p", { class: "fine", text: "Click a dot to pick that pattern, or drag a box to zero in on a region. All values are simulated at 200 kPa of foot pressure." }),
-            excluded
+            ui.more("Filters and left-out patterns", [
+              el("p", { class: "fine", text: "Click a dot to pick it, or drag a box. All values are simulated at 200 kPa of foot pressure." }),
+              excluded,
+              el("label", { for: "reason", text: "Show only one kind of failure" }), reason,
+              maxPeak.root, minEnergy.root, count, clear
+            ])
           ]),
           el("aside", {}, [
             chosen,
             el("a", { class: "primary", href: "#/lab", text: "Try this shape" }),
             el("h2", { text: "The " + f.frontier.length + " best" }),
-            el("p", { class: "fine", text: "Peak pressure (lower is better) | bounce-back (higher is better). t = wall thickness, h = flat-wall length, both relative to the slanted wall." }),
-            list,
-            el("label", { for: "reason", text: "Show only one kind of failure" }), reason,
-            maxPeak.root, minEnergy.root, count, clear
+            el("p", { class: "fine", text: "Peak pressure (lower is better) | bounce-back (higher is better)" }),
+            list
           ])
         ])
       ]));

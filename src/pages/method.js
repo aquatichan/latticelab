@@ -45,35 +45,35 @@
           ])
         ]),
 
-        el("h2", { text: "Reading the Start page" }),
+        ui.more("Reading the Start page", [
         list([
           "Side-stretch number: Poisson’s ratio, ν. Below zero the pattern gets wider when stretched and narrower when pressed.",
           "The dashed box is the resting shape. The drawing is a simplified illustration; the number is for small movements.",
           "Violet: widens when stretched. Orange: narrows, like rubber. Grey: the formula can’t be trusted.",
           "Material values are assumed examples."
-        ]),
+        ])]),
 
         el("h2", { text: "Why 60° is missing from the best 8" }),
         el("p", { text: "No limit removes it: " + LL.data.screen().feasible.filter(function (r) { return r.alphaDeg === 60; }).length + " of the 45 designs at 60° pass. They simply score lower. At the same wall lengths, 60° has a weaker side-stretch than 75° (−1.0 against −2.1 with the longest flat walls), and our pressure estimate rewards side-stretch. Zhang et al. (Applied Sciences, 2024) simulated 3D midsoles and found 60° better than 75°. Our flat model disagrees, so a 60° sample belongs in the first physical test." }),
 
-        el("h2", { text: "The screen" }),
+        ui.more("The screen", [
         list([
           f.combos + " combinations: 7 angles × 5 t/l × 3 h/l × 3 materials.",
           f.excluded + " excluded because h/l + sin θ is under 0.35 (all at α 45°, h/l 1.0).",
           f.evaluated + " evaluated, including the 90° controls.",
           f.feasible + " inside the limits: strain 2% to 30%, relative density at most 0.35, |ν| at most 3.",
           f.frontier.length + " on the Pareto frontier: none of the " + f.feasible + " has both a lower peak-pressure proxy and a higher energy-return proxy."
-        ]),
+        ])]),
 
-        el("h2", { text: "Proxies: our constructions" }),
+        ui.more("Proxies: our constructions", [
         list([
           "Strain = load ÷ (Es·ρ_rel²). This is a foam-scaling assumption, not the honeycomb (t/l)³ relation above.",
           "Spreading = 1 + β·min(|ν|, 2)·min(strain, 0.30) for auxetic designs, 1 − 0.3·min(ν, 2)·min(strain, 0.30) otherwise.",
           "Peak-pressure proxy = applied pressure ÷ spreading. Under load, re-entrant cells fold inward and densify beneath the foot; the proxy counts that as load spreading.",
           "Energy-return proxy = (1 − hysteresis), penalized past 15% strain."
-        ]),
+        ])]),
 
-        el("h2", { text: "Ledger" }),
+        ui.more("Ledger", [
         el("div", { class: "ledger" }, [
           el("div", {}, [el("h3", { text: "From the literature" }), list([
             "ν₁₂, E₁, E₂ and relative density of the re-entrant honeycomb",
@@ -88,7 +88,7 @@
             "Monte Carlo ranges: " + LL.card.MC_RANGES.slice(0, 6).join("; ")
           ]))])
         ]),
-        el("p", { text: "Absolute proxy values move with the illustrative entries. The claim is the shape of the frontier, the ranking inside this model, and how stable it is." }),
+        el("p", { text: "Absolute proxy values move with the illustrative entries. The claim is the shape of the frontier, the ranking inside this model, and how stable it is." })]),
 
         el("h2", { text: "Limits" }), list(LL.card.LIMITS),
 

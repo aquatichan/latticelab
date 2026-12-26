@@ -116,7 +116,13 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
+  // Secondary text and controls, one click away.
+  function more(summary, kids, cls) {
+    return el("details", { class: "more" + (cls ? " " + cls : "") }, [el("summary", { text: summary })].concat(kids));
+  }
+
   LL.ui = {
+    more: more,
     el: el, svg: svg, fixed: fixed, nuText: nuText, pct: pct, designText: designText,
     STATUS: STATUS, reducedMotion: reducedMotion, tween: tween, slider: slider,
     colors: colors, cell: cell, download: download

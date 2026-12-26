@@ -24,7 +24,7 @@
 
       root.appendChild(el("section", { class: "page mission" }, [
         el("h1", { class: "anchor", tabindex: "-1", text: "Which shoe-insole patterns are worth 3D printing?" }),
-        el("p", { class: "lead", text: "For people developing 3D-printed insoles: print and test " + facts.frontier.length + " shortlisted patterns instead of " + facts.evaluated + ". Start here: drag the pattern down to press it, up to stretch it." }),
+        el("p", { class: "lead", text: "Print and test " + facts.frontier.length + " patterns instead of " + facts.evaluated + ". Drag the pattern to press or stretch it." }),
         el("div", { class: "stage" }, [
           el("div", { class: "readout" }, [
             el("p", { class: "caption", text: "Side-stretch number" }), nu, nuSign
@@ -39,8 +39,7 @@
             what
           ]),
           el("div", { class: "which" }, [
-            el("p", {}, [el("a", { href: "#/lab", text: "Try a different shape" })]),
-            el("p", { class: "fine", text: "Below zero means it gets wider when stretched, unlike rubber." })
+            el("p", {}, [el("a", { href: "#/lab", text: "Try a different shape" })])
           ])
         ]),
         el("div", { class: "base" }, [
@@ -50,9 +49,7 @@
           ]),
           el("div", { class: "act" }, [
             el("a", { class: "primary", href: "#/frontier", text: "See the best " + facts.frontier.length }),
-            el("p", { class: "fine", text: "Best simulated result: " + facts.reductionPct.toFixed(1) +
-              "% lower peak pressure than an ordinary honeycomb in the same model (" + facts.bestPeakKPa.toFixed(0) + " vs " +
-              facts.controlPeakKPa.toFixed(0) + " kPa; lower is better)." })
+            el("p", { class: "fine", text: "Best estimate: " + facts.reductionPct.toFixed(1) + "% lower peak pressure than an ordinary honeycomb." })
           ])
         ])
       ]));

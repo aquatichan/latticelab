@@ -13,7 +13,7 @@
 
       var who = el("p", { class: "designText" });
       var canvas = el("canvas", { role: "img" });
-      var stats = el("dl", { class: "pairs" });
+      var stats = el("dl", { class: "pairs" }), rest = el("dl", { class: "pairs" });
       var seed = el("input", { type: "number", id: "seed", min: "0", max: "1000000000", step: "1" });
       seed.addEventListener("change", function () {
         var v = Math.floor(Number(seed.value));
@@ -30,10 +30,11 @@
         ])]),
         el("div", { class: "side" }, [
           stats, run,
-          el("label", { for: "seed", text: "Random seed (same seed, same results)" }), seed,
-          el("details", { open: true }, [
-            el("summary", { text: "What we vary" }),
-            el("ul", {}, LL.card.MC_RANGES.map(function (x) { return el("li", { text: x }); }))
+          ui.more("More numbers and settings", [
+            rest,
+            el("label", { for: "seed", text: "Random seed (same seed, same results)" }), seed,
+            el("p", { class: "fine", text: "What we vary" }),
+            el("ul", { class: "fine" }, LL.card.MC_RANGES.map(function (x) { return el("li", { text: x }); }))
           ])
         ])
       ]);
@@ -72,17 +73,17 @@
 
       root.appendChild(el("section", { class: "page mc" }, [
         el("h1", { tabindex: "-1", text: "What if our guesses are wrong?" }),
-        el("p", { class: "lead", text: "We re-run your pick 400 times with the material and shape nudged at random (a Monte Carlo test). More dots on the left means lower simulated peak pressure." }),
+        el("p", { class: "lead", text: "Your pick, rerun 400 times with the material and shape nudged at random." }),
         who, empty, body,
-        el("h2", { text: "How often each of the " + S.frontier.length + " stays among the best" }),
-        el("p", { class: "fine", text: "All 8 varied together, 300 times; higher is better. Thick bar: not beaten by the other 7 (" + ui.pct(100 * lowest) + " to " + ui.pct(100 * highest) +
-          " of runs). Thin bar: not beaten by any of the " + f.feasible + " that passed. None wins every time." }),
-        bars,
         el("div", { class: "calls" }, [
-          call("Best number, but fragile", f.best, "Lowest simulated peak pressure, " + f.best.reductionPct.toFixed(1) + "% below an ordinary honeycomb, but only " +
-            ui.pct(100 * f.best.mc.feasibleFraction) + " of its tries pass the limits."),
-          call("Safer pick", f.sturdy, "Lowest simulated pressure among those passing " + ui.pct(100 * f.sturdy.mc.feasibleFraction) +
-            " of tries: " + f.sturdy.reductionPct.toFixed(1) + "% below an ordinary honeycomb.")
+          call("Best number, but fragile", f.best, f.best.reductionPct.toFixed(1) + "% lower pressure than an ordinary honeycomb. Only " +
+            ui.pct(100 * f.best.mc.feasibleFraction) + " of tries pass."),
+          call("Safer pick", f.sturdy, f.sturdy.reductionPct.toFixed(1) + "% lower pressure. " + ui.pct(100 * f.sturdy.mc.feasibleFraction) + " of tries pass.")
+        ]),
+        ui.more("How often each of the " + S.frontier.length + " stays among the best", [
+          el("p", { class: "fine", text: "All 8 varied together, 300 times; higher is better. Thick bar: not beaten by the other 7 (" + ui.pct(100 * lowest) + " to " + ui.pct(100 * highest) +
+            " of runs). Thin bar: not beaten by any of the " + f.feasible + " that passed. None wins every time." }),
+          bars
         ])
       ]));
 
@@ -162,6 +163,7 @@
           return;
         }
         stats.textContent = "";
+        rest.textContent = "";
         var p = mc.peakPressureKPa, e = mc.energyReturnPct;
         [["Peak pressure, middle value (lower is better)", p.median.toFixed(1) + " kPa"],
           ["Middle 80% of tries", p.p10.toFixed(0) + "–" + p.p90.toFixed(0) + " kPa"],
@@ -169,8 +171,9 @@
           ["Middle 80% of tries", e.p10.toFixed(0) + "–" + ui.pct(e.p90)],
           ["Tries that pass every limit", ui.pct(100 * mc.feasibleFraction, 1)],
           ["Tries the model could calculate", mc.evaluated + " of " + mc.n]
-        ].forEach(function (x) {
-          stats.appendChild(el("dt", { text: x[0] })); stats.appendChild(el("dd", { text: x[1] }));
+        ].forEach(function (x, i) {
+          var box = i === 0 || i === 4 ? stats : rest; // pressure and pass rate stay in view
+          box.appendChild(el("dt", { text: x[0] })); box.appendChild(el("dd", { text: x[1] }));
         });
         canvas.setAttribute("aria-label", "Histogram of 400 draws. Median " + p.median.toFixed(1) + " kPa, 10th to 90th percentile " +
           p.p10.toFixed(0) + " to " + p.p90.toFixed(0) + " kPa, " + ui.pct(100 * mc.feasibleFraction, 1) + " inside the limits.");
