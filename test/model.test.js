@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const L = require("../model.js");
+const L = require("../src/lib/model.js");
 
 test("auxetic sign: nu12 negative for theta<0, positive for theta>0", () => {
   assert.ok(L.gibsonAshby(-30, 1.5, 0.12).nu12 < 0);
@@ -143,4 +143,114 @@ test("uncertainty respects the selected applied pressure", () => {
   const hi = L.uncertainty(d, 400, 42, { pressureKPa: 350 });
   assert.ok(hi.peakPressureKPa.median > lo.peakPressureKPa.median * 1.3,
     `350 kPa median ${hi.peakPressureKPa.median} should far exceed 200 kPa median ${lo.peakPressureKPa.median}`);
+});
+
+// ---- State, kinematics and audit functions that drive the UI ----
+
+const BASE = { alphaDeg: 65, tOverL: 0.11, hOverL: 1.5, material: "tpuFirm" };
+
+test("headline facts: 315 combos, 15 excluded, 300 evaluated, 127 feasible, 8 frontier", () => {
+  const f = L.facts();
+  assert.deepEqual(
+    [f.combos, f.excluded, f.evaluated, f.feasible, f.frontier.length],
+    [315, 15, 300, 127, 8]
+  );
+  assert.deepEqual(f.peakRangeKPa.map(Math.round), [155, 180]);
+  assert.deepEqual(f.energyRangePct.map(Math.round), [54, 78]);
+  assert.equal(f.reductionPct.toFixed(1), "23.8");
+  assert.equal(f.bestPeakKPa.toFixed(1), "155.2");
+  assert.equal(f.controlPeakKPa.toFixed(1), "203.7");
+});
+
+test("sensitivity: reduction holds across feasible controls but moves with the assumed coefficient", () => {
+  const f = L.facts();
+  assert.equal(f.controlCount, 26);
+  assert.deepEqual(f.reductionAcrossControlsPct.map(x => x.toFixed(1)), ["22.7", "24.5"]);
+  assert.deepEqual(f.reductionAcrossBetaPct.map(x => x.toFixed(1)), ["16.3", "30.1"]);
+});
+
+test("frontier stability is reported both among the 8 and against all 127", () => {
+  const f = L.facts();
+  const pct = xs => [Math.round(100 * Math.min(...xs)), Math.round(100 * Math.max(...xs))];
+  assert.deepEqual(pct(f.frontier.map(d => d.stabilityAmongFrontier)), [25, 66]);
+  assert.deepEqual(pct(f.frontier.map(d => d.stabilityAmongFeasible)), [12, 53]);
+  const spec = f.frontier[4];
+  assert.equal(spec.mc.peakPressureKPa.median.toFixed(1), "167.8");
+  assert.equal((100 * spec.mc.feasibleFraction).toFixed(1), "89.8");
+});
+
+test("stateAt: regime follows the sign of nu and abstains outside limits", () => {
+  assert.equal(L.stateAt(BASE, 200).regime, "auxetic");
+  assert.equal(L.stateAt({ ...BASE, alphaDeg: 90 }, 200).regime, "conventional");
+  const HERO = { ...BASE, alphaDeg: 70, tOverL: 0.13 };
+  assert.equal(L.stateAt(HERO, 200).regime, "auxetic");
+  assert.equal(L.stateAt({ ...HERO, alphaDeg: 110 }, 200).regime, "conventional");
+  // thin ribs past 90 deg pass 30% strain, so the model abstains there
+  assert.equal(L.stateAt({ ...BASE, alphaDeg: 115 }, 200).regime, "abstain");
+  assert.equal(L.stateAt({ ...BASE, alphaDeg: 85 }, 200).regime, "abstain");
+  assert.equal(L.stateAt({ ...BASE, alphaDeg: 95 }, 200).regime, "abstain");
+});
+
+test("stateAt: proxies come from evaluate() and are withheld above 90 deg", () => {
+  const s = L.stateAt(BASE, 200);
+  assert.deepEqual(s.proxies, L.evaluate(BASE, { pressureKPa: 200 }));
+  const over = L.stateAt({ ...BASE, alphaDeg: 115 }, 200);
+  assert.equal(over.proxies, null);
+  assert.equal(over.nu12, L.gibsonAshby(25, 1.5, 0.11).nu12);
+  assert.ok(over.strain > 0);
+});
+
+test("stateAt: excluded geometry abstains with a reason instead of throwing", () => {
+  const s = L.stateAt({ alphaDeg: 45, tOverL: 0.11, hOverL: 1.0, material: "tpuFirm" }, 200);
+  assert.equal(s.regime, "abstain");
+  assert.equal(s.proxies, null);
+  assert.equal(s.nu12, null);
+  assert.match(s.reasons[0], /singularity/);
+});
+
+test("stateAt: heavy load on a soft lattice abstains on strain", () => {
+  const s = L.stateAt({ alphaDeg: 65, tOverL: 0.08, hOverL: 1.5, material: "tpuSoft" }, 350);
+  assert.equal(s.regime, "abstain");
+  assert.ok(s.reasons.some(r => r.includes("30%")));
+});
+
+test("squeeze: hinging ribs reproduce nu12 at small strain, auxetic pulls inward", () => {
+  for (const theta of [-35, -25, -15, 20, 30]) {
+    const nu = L.gibsonAshby(theta, 1.5, 0.11).nu12;
+    const e = 1e-7;
+    const k = L.squeeze(theta, 1.5, e);
+    assert.ok(Math.abs((k.widthScale - 1) / e - nu) < 1e-4, `theta ${theta}`);
+  }
+  assert.ok(L.squeeze(-25, 1.5, 0.2).widthScale < 1, "auxetic narrows when squeezed");
+  assert.ok(L.squeeze(25, 1.5, 0.2).widthScale > 1, "conventional widens when squeezed");
+  assert.equal(L.squeeze(0, 1.5, 0.2).widthScale, 1 + 0.3 * 0.2);
+});
+
+test("uncertainty can return its samples without changing the summary", () => {
+  const a = L.uncertainty(BASE, 400, 42);
+  const b = L.uncertainty(BASE, 400, 42, { keepSamples: true });
+  assert.equal(b.samples.length, b.evaluated);
+  delete b.samples;
+  assert.deepEqual(a, b);
+});
+
+test("the headline design is fragile, and the sturdy alternative is reported", () => {
+  const f = L.facts();
+  assert.equal(f.best.design.material, "puFoam"); // same material as the control
+  assert.equal((100 * f.best.result.strain).toFixed(0), "29");
+  assert.equal((100 * f.best.mc.feasibleFraction).toFixed(0), "55");
+  assert.equal((100 * f.sturdy.mc.feasibleFraction).toFixed(0), "100");
+  assert.equal(f.sturdy.reductionPct.toFixed(1), "15.4");
+});
+
+test("squeeze: tension widens an auxetic lattice and stops where the ribs are straight", () => {
+  const limit = L.maxStretch(-25);
+  assert.ok(Math.abs(limit - (1 / Math.cos(25 * Math.PI / 180) - 1)) < 1e-12);
+  const half = L.squeeze(-25, 1.5, -limit / 2);
+  assert.ok(half.widthScale > 1 && half.heightScale > 1, "auxetic widens when stretched");
+  const past = L.squeeze(-25, 1.5, -0.5);
+  assert.ok(Number.isFinite(past.widthScale), "no NaN past the hinge limit");
+  assert.ok(Math.abs(past.thetaDeg) < 1e-5);
+  assert.ok(Math.abs(past.heightScale - (1 + limit)) < 1e-12);
+  assert.ok(L.squeeze(25, 1.5, -0.05).widthScale < 1, "conventional narrows when stretched");
 });

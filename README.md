@@ -1,87 +1,122 @@
-# LatticeLab — auxetic insole lattice screening
+# LatticeLab
 
-Future Materials Innovation Challenge (Global Innovation League, Devpost),
-deadline **Sat Dec 26, 2026, 2:00am CT**. Simulation entry: demonstration +
-source files; no physical fabrication, and none is claimed.
+LatticeLab screens 300 auxetic and control insole lattices and keeps only the 8
+on the Pareto frontier — simulation proxies, no fabricated part, no clinical
+claim.
 
-## What it is
+![Mission page](docs/screenshots/01-mission-1440.png)
 
-A self-contained static web app (no build step, no API keys, works offline
-from `file://`) that screens re-entrant (auxetic) insole lattice geometries
-with the Gibson–Ashby analytic honeycomb model, then shows the Pareto
-frontier of **energy-return proxy vs peak-pressure proxy**, Monte Carlo
-parameter uncertainty, and frontier-membership stability under joint
-perturbation.
+## Run it
 
-Open `index.html` in any browser. Run tests with `node --test`
-(19 tests, zero dependencies).
+Open `index.html`. No install, no build step, no server, no network.
 
-## Exact-state claims (measured Dec 22, 2026, from this code)
+```
+node --test        # 43 tests, no dependencies
+```
 
-- Screen: 300 designs (α × t/l × h/l × material); 124 feasible under the
-  screening constraints (strain 2–30%, relative density ≤ 0.35, analytic
-  |ν| ≤ 3); **8 designs on the Pareto frontier**, spanning peak-pressure
-  proxy 155–180 kPa and energy-return proxy 54–78% at 200 kPa applied.
-- Literature magnitude check: best feasible auxetic design's peak-pressure
-  proxy is **23.8%** below the model's conventional PU control; contact-area
-  gain proxy **28.9%**. The one numeric literature benchmark available
-  (measured auxetic insole vs commercial diabetic insole, abstract only)
-  reports up to **30.7%** peak-pressure reduction and **+19.7%** midfoot
-  contact area. Same order of magnitude — **not validation** (different
-  population, comparator, and measured vs simulated).
-- Uncertainty (seeded, reproducible): for a mid-frontier design
-  (TPU firm, α=65°, t/l=0.08, h/l=1.5), n=400 perturbations give
-  peak-pressure proxy median 168 kPa (10–90%: 155–178), energy return
-  median 75% (71–79%), feasible in 90% of samples. Frontier designs stay
-  non-dominated 25–66% of the time under 300 joint perturbations — the
-  deliverable is a robust *set*, not one fragile winner.
-- Tests verify, among other things: auxetic sign of ν₁₂, the Gibson–Ashby
-  ν₁₂ formula value at θ=−30°, (t/l)³ modulus scaling (8× per doubling),
-  reciprocity ν₁₂/E₁ = ν₂₁/E₂, singularity guards, Pareto correctness,
-  seeded Monte Carlo determinism, and that the benchmark constants are
-  exactly the literature values 30.7 / 19.7.
+Seven pages share one selected design:
 
-## What is literature vs illustrative
+| Route | Key | Job |
+|---|---|---|
+| `#/mission` (Start) | 1 | Stretch or compress the lattice; see the funnel |
+| `#/lab` (Try a shape) | 2 | Change α, t/l, h/l, material and load |
+| `#/frontier` (Best 8) | 3 | All 300 designs, the failures and why, the 8 |
+| `#/montecarlo` (Stress test) | 4 | 400 seeded draws; which of the 8 survive a shake |
+| `#/compare` (Real study) | 5 | Model control, chosen design, one measured study |
+| `#/method` (How it works) | 6 | Equations, assumptions, limits, sources |
+| `#/export` (Print sheet) | 7 | Design card: JSON, CSV, print to PDF |
 
-Literature (cited in `model.js` header and the app's method section):
-Gibson–Ashby re-entrant relations (ν₁₂ formula, (t/l)³ scaling, relative
-density); the 60°/75°/90° + PU-control auxetic sole design space
-(PMC11220122 — its numeric table is *not* reproduced, so no ordering claim
-is made against it); the 30.7% / +19.7% benchmark values
-(ScienceDirect S096663622600010X, abstract as indexed, full text
-unverified).
+Deep links set an exact design: `#/lab?a=75&t=0.14&h=2&m=tpuFirm&p=200`.
+**Guided tour** walks the demo path with captions. **Reset** restores defaults.
 
-Illustrative (labeled in UI and code, **not** literature values): material
-moduli/hysteresis/densities, applied pressure, foam-scaling exponent
-E_eff = E_s·ρ_rel², densification spreading coefficient (0.5, varied
-0.3–0.7 in uncertainty), sole area/thickness, α→θ angle mapping,
-uncertainty ranges. Absolute proxy values move with these; frontier shape
-and stability are the claim.
+## Architecture
 
-## Not claimed
+```mermaid
+flowchart LR
+  model["src/lib/model.js<br/>Gibson–Ashby, proxies,<br/>Pareto, Monte Carlo"] --> data["src/lib/data.js<br/>screen, status, colour band"]
+  data --> card["src/lib/card.js<br/>design card, citations, limits"]
+  store["src/store.js<br/>selected design, load, seed<br/>(saved in localStorage)"] --> pages
+  data --> pages["src/pages/*.js<br/>one module per page"]
+  card --> pages
+  comp["src/components/<br/>lattice renderer, UI, tour"] --> pages
+  main["src/main.js<br/>hash router"] --> pages
+  tests["test/*.test.js"] -.-> model & data & card & store
+```
 
-Fabricated performance, patient/clinical outcomes, injury prevention,
-FEA equivalence, lifecycle sustainability. Sustainability angle is limited
-to material-where-needed (frontier ρ_rel ≈ 0.13–0.20) and mono-material
-construction, with TPU recycling limits stated in the app.
+Scripts are classic (no ES modules) so the app runs from `file://`.
+
+## Results (simulation proxies at 200 kPa applied)
+
+315 combinations (7 α × 5 t/l × 3 h/l × 3 materials) → 15 excluded
+(h/l + sin θ < 0.35) → 300 evaluated, of which 45 are 90° controls → 127 inside
+the limits → 8 on the Pareto frontier.
+
+| # | Material | α | t/l | h/l | Peak proxy kPa | Energy proxy | Draws inside limits | Unbeaten among 8 | among 127 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | PU elastomer | 75° | 0.14 | 2.0 | 155.2 | 54% | 55% | 25% | 12% |
+| 2 | TPU soft | 75° | 0.17 | 2.0 | 157.2 | 68% | 66% | 43% | 24% |
+| 3 | TPU soft | 75° | 0.14 | 1.5 | 158.0 | 68% | 49% | 45% | 27% |
+| 4 | TPU firm | 75° | 0.11 | 2.0 | 158.8 | 74% | 72% | 66% | 53% |
+| 5 | TPU firm | 65° | 0.08 | 1.5 | 167.4 | 75% | 90% | 57% | 40% |
+| 6 | TPU firm | 75° | 0.11 | 1.5 | 170.6 | 77% | 63% | 56% | 38% |
+| 7 | TPU firm | 75° | 0.14 | 2.0 | 172.4 | 78% | 100% | 53% | 43% |
+| 8 | TPU firm | 75° | 0.17 | 2.0 | 180.4 | 78% | 100% | 49% | 24% |
+
+- Design 1 is **23.8% below** the model's PU control (α 90°, 155.2 vs 203.7 kPa).
+  Its contact-gain proxy is 28.9%, measured against a footprint that does not
+  spread load, not against the control.
+- Design 1 is fragile. Design 7 is the lowest-pressure design with every draw
+  inside the limits, at 15.4% below control.
+- Frontier stability (300 joint perturbations, seed 7) is **25–66%** among the 8.
+- Modeled relative density of the 8 is 0.13–0.20, about 20–32 g per sole layer.
+- Mid-frontier design 5, 400 draws, seed 42: median 167.8 kPa (10–90%: 155–178),
+  energy return 75% (71–79%), 89.8% inside the limits.
+
+## Literature and our assumptions
+
+**Literature:** the Gibson–Ashby re-entrant honeycomb relations for ν₁₂, E₁, E₂
+and relative density.
+
+**Ours, illustrative:** material moduli, hysteresis and densities; 200 kPa load;
+130 cm² sole, 1.0 cm layer; foam-scaling stiffness E = Es·ρ²; spreading
+coefficient β = 0.5; |ν| cap 2.0 in the proxy; ν = +0.30 at 90°; the mapping
+θ = α − 90°; all Monte Carlo ranges; both proxies.
+
+## Limits
+
+- No part was printed and nothing was tested on a person.
+- 2D analytic rib-bending model, small strain. Real cells also stretch and hinge,
+  which changes magnitudes. No FEA, rate dependence, fatigue, print defects or
+  foot geometry.
+- The published soles cited are 3D lattices. This is a screening floor, not a
+  sole simulation.
+- 23.8% moves between 16.3% and 30.1% as β goes from 0.3 to 0.7. Against any of
+  the 26 controls inside the limits it is 22.7–24.5%.
+- The angle ranking is untested. 75° fills 7 of the 8 places, yet Zhang et al.
+  report their 60° sole had the highest comfort ratings, and a second study
+  (Zhang et al. 2024, Applied Sciences) simulated lower peak pressure at 60°
+  than 75°. Our model disagrees. Not reconciled.
+- The animations hinge rigid ribs. ν and the proxies come from the small-strain
+  formulas, not from the drawing.
+- No life-cycle analysis or recycling test was done.
+
+## Sources
+
+1. Gibson, L.J., Ashby, M.F., Schajer, G.S., Robertson, C.I. (1982). "The mechanics of two-dimensional cellular materials." *Proceedings of the Royal Society of London A* 382(1782), 25–42. DOI: [10.1098/rspa.1982.0087](https://doi.org/10.1098/rspa.1982.0087)
+2. Gibson, L.J., Ashby, M.F. (1997). *Cellular Solids: Structure and Properties*, 2nd ed., Cambridge University Press. ISBN 978-0-521-49911-8
+3. Lakes, R. (1987). "Foam structures with a negative Poisson's ratio." *Science* 235(4792), 1038–1040. DOI: [10.1126/science.235.4792.1038](https://doi.org/10.1126/science.235.4792.1038)
+4. Masters, I.G., Evans, K.E. (1996). "Models for the elastic deformation of honeycombs." *Composite Structures* 35(4), 403–422. DOI: 10.1016/S0263-8223(96)00054-2
+5. Zhang, J., Lu, S., Yang, Y., Liu, Y., Guo, Y., Wang, H. (2024). "Efficacy of auxetic lattice structured shoe sole in advancing footwear comfort — From the perspective of plantar pressure and contact area." *Frontiers in Public Health* 12:1412518. DOI: [10.3389/fpubh.2024.1412518](https://doi.org/10.3389/fpubh.2024.1412518), PMCID PMC11220122. Used for design-space motivation only.
+6. Ning, K., Kwan, M.-Y., Yick, K.-L. (2026). "Design, mechanical evaluation, and wear trial of 3D printed insole for plantar off-loading in older adults with diabetes." *Gait & Posture* 125, 110102. DOI: [10.1016/j.gaitpost.2026.110102](https://doi.org/10.1016/j.gaitpost.2026.110102), PMID 41570422. Magnitude check only, never validation.
+7. Zhang, J., Lu, S., Lin, Y., Wang, Y., Yi, X., Fang, W. (2024). "Pressure-reducing design of 3D-printed diabetic shoe midsole utilizing auxetic lattice structure." *Applied Sciences* 14(12), 5291. DOI: [10.3390/app14125291](https://doi.org/10.3390/app14125291). Finite-element comparison only.
 
 ## Disclosure
 
-- Solo simulation built in-window. Thermyx (Aaron Qin, Miheer Parasnis,
-  Siddhanth Relan, Rajveer Thukral, Reyansh Maheshwari) is inspiration
-  only — no Thermyx team code/designs and no Septris code were used.
-- AI assistance: concept/evidence pack prepared with Muse; this floor
-  (model, UI, tests, writeup) was built by Muse (Anthropic) under
-  Aaron's direction. All parameters are either literature-cited above or
-  labeled illustrative. Simulated vs measured is labeled on every figure.
-- External components: none at runtime (no libraries, fonts, or network
-  calls). Node's built-in test runner only.
-
-## Files
-
-- `index.html`, `style.css`, `app.js` — UI (controls, lattice schematic,
-  Pareto canvas, frontier table, uncertainty, benchmark, method).
-- `model.js` — screening core; runs in browser (global `LatticeLab`) and
-  Node (`module.exports`) so the exact shipped math is what tests cover.
-- `test/model.test.js` — 19 tests.
-- `writeup.md` — submission writeup mapped to the rubric.
+- **Solo simulation project** by Aaron Qin.
+- **AI:** the first version was built with Muse under Aaron's direction. This
+  app, its added tests and these documents were built with Claude (Anthropic),
+  also under Aaron's direction. GPT gave design direction; no GPT image is used.
+- **Prior work:** Thermyx, a team smart-insole project, is inspiration only. No
+  team code or designs are used.
+- **External components:** Archivo and IBM Plex Mono typefaces, SIL Open Font
+  License (`fonts/`). No libraries.

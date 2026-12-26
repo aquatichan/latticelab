@@ -3,112 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LatticeLab — Auxetic Insole Lattice Screening</title>
-<link rel="stylesheet" href="style.css">
+<title>LatticeLab | auxetic insole screening</title>
+<meta name="description" content="LatticeLab screens 300 auxetic and control insole lattices and keeps the 8 on the Pareto frontier. Simulation proxies, no fabricated part, no clinical claim.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M-10-8H10L5 0L10 8H-10L-5 0Z' fill='none' stroke='%233d1fd1' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/styles/tokens.css">
+<link rel="stylesheet" href="src/styles/layout.css">
+<link rel="stylesheet" href="src/styles/pages.css">
 </head>
 <body>
-<header>
-  <h1>LatticeLab</h1>
-  <p class="sub">Computational screening of auxetic (re-entrant) insole lattices —
-  Gibson–Ashby analytic model, Pareto frontier of energy return vs peak-pressure
-  proxy, with parameter uncertainty. <strong>Simulation only:</strong> no fabricated
-  part, no clinical claim. Every number below is a labeled model proxy.</p>
+<header class="bar">
+  <a class="brand" href="#/mission">
+    <svg class="mark" viewBox="-12 -10 24 20" aria-hidden="true"><path d="M-10-8H10L5 0L10 8H-10L-5 0Z"/></svg>LatticeLab
+  </a>
+  <nav id="nav" aria-label="Pages"></nav>
+  <div class="barActions">
+    <button id="tourBtn" type="button">Guided tour</button>
+    <button id="resetBtn" type="button">Reset</button>
+  </div>
+  <p class="honesty">Computer estimates only. Nothing was printed or tested on a person.</p>
 </header>
 
-<main>
-<section class="card" aria-labelledby="ledger-h"><h2 id="ledger-h">Honesty ledger — close the loop in 90 seconds</h2><table><caption>Claim, evidence, abstention, and falsifier — checkable on this page</caption><tbody><tr><th scope="row">Try this</th><td>Drag α from 90° (conventional) into re-entrant territory and watch ν change sign, then push strain past 30% and watch the design become infeasible.</td></tr><tr><th scope="row">Evidence</th><td>300 designs screened, 124 feasible, 8 on the Pareto frontier. Best feasible peak-pressure proxy 23.8% below the PU control — same order as the 30.7% literature value, not validation.</td></tr><tr><th scope="row">We abstain when</th><td>Strain &gt;30%, relative density &gt;0.35, or analytic |ν|&gt;3: marked infeasible and excluded from the frontier. No fabricated part, no clinical claim.</td></tr><tr><th scope="row">Falsifier</th><td>Run <code>node --test</code>. If ν₁₂ does not flip sign auxetically or (t/l)³ scaling is not 8× per doubling, the model claim dies.</td></tr></tbody></table></section>
+<main id="main"></main>
 
-  <section class="card controls">
-    <h2>Design</h2>
-    <label>Cell angle α <span id="alphaVal"></span>
-      <input type="range" id="alpha" min="45" max="90" step="1" value="65">
-      <small>90° = conventional control · &lt;90° = re-entrant/auxetic (θ = α−90°)</small>
-    </label>
-    <label>Rib thickness t/l <span id="tlVal"></span>
-      <input type="range" id="tl" min="0.06" max="0.22" step="0.01" value="0.11">
-    </label>
-    <label>Rib ratio h/l <span id="hlVal"></span>
-      <input type="range" id="hl" min="1" max="2.2" step="0.1" value="1.5">
-    </label>
-    <label>Material <span class="tag">illustrative parameters</span>
-      <select id="material"></select>
-    </label>
-    <label>Applied peak pressure <span id="pVal"></span>
-      <input type="range" id="pressure" min="100" max="350" step="10" value="200">
-      <small>Illustrative load scale (kPa), not a measured gait value.</small>
-    </label>
-    <svg id="lattice" viewBox="0 0 320 190" role="img" aria-label="Schematic re-entrant lattice cells"></svg>
-    <p class="note">Schematic cell geometry (not CAD). Ribs bow inward when α &lt; 90°:
-    under compression the lattice densifies into the loaded zone instead of
-    bulging away from it.</p>
-  </section>
+<div id="tour" class="tour" role="region" aria-label="Judge Tour" hidden></div>
+<p id="fatal" class="fatal" role="alert" hidden>LatticeLab did not start. Keep index.html next to the src and fonts folders, then reload. The results table is also in README.md.</p>
+<noscript><p class="fatal">LatticeLab needs JavaScript. The results table is in README.md.</p></noscript>
 
-  <section class="card">
-    <h2>Model output <span class="tag">proxy, simulated</span></h2>
-    <div id="metrics" class="metrics"></div>
-    <div id="flags" class="flags"></div>
-    <h3>Uncertainty (Monte Carlo, seeded — reproducible)</h3>
-    <p class="note">Perturbs modulus ±30%, t/l ±10%, h/l ±5%, α ±3°, hysteresis ±20%,
-    spreading coefficient 0.3–0.7 (illustrative ranges), n=400.</p>
-    <button id="runMc">Run uncertainty + frontier stability</button>
-    <div id="mcOut" class="note"></div>
-  </section>
-
-  <section class="card wide">
-    <h2>Pareto frontier — energy return vs peak-pressure proxy</h2>
-    <p class="note" id="gridNote"></p>
-    <canvas id="pareto" width="920" height="430"></canvas>
-    <div id="frontierTable"></div>
-  </section>
-
-  <section class="card wide">
-    <h2>Literature benchmark — magnitude check, not validation</h2>
-    <div id="benchmark"></div>
-  </section>
-
-  <section class="card wide">
-    <h2>Method, sources, and what this does not claim</h2>
-    <ul>
-      <li><strong>Analytic core (literature):</strong> Gibson–Ashby re-entrant honeycomb
-      relations — ν<sub>12</sub> = cos²θ / ((h/l + sinθ)·sinθ), negative for θ&lt;0;
-      in-plane modulus ∝ (t/l)³; relative-density relation. Gibson &amp; Ashby,
-      <em>Cellular Solids</em>; derivations via
-      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3155506/">PMC3155506</a>.</li>
-      <li><strong>Design space (literature):</strong> auxetic TPU shoe soles at cell
-      angles 60°/75°/90° with a PU control, measured by pedobarographic peak
-      pressure and contact area —
-      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11220122/">PMC11220122</a>.
-      Its numeric table is not reproduced here, so no ordering claim is made
-      against it.</li>
-      <li><strong>Benchmark values (literature, abstract only):</strong> 3D-printed
-      auxetic insole, up to 30.7% mean peak-pressure reduction and +19.7%
-      midfoot contact area vs a commercial diabetic insole —
-      <a href="https://www.sciencedirect.com/science/article/pii/S096663622600010X">ScienceDirect S096663622600010X</a>
-      (full text unverified; different population and comparator).</li>
-      <li><strong>Illustrative (not literature):</strong> material moduli and
-      hysteresis, applied pressure, foam-scaling exponent
-      (E<sub>eff</sub> = E<sub>s</sub>·ρ<sub>rel</sub>²), densification spreading
-      coefficient, sole area/thickness, uncertainty ranges. Changing them moves
-      absolute values; the frontier <em>shape</em> and stability frequencies are
-      the claim.</li>
-      <li><strong>Credibility guards:</strong> designs with strain &gt;30%
-      (bottoming-out), relative density &gt;0.35, or analytic |ν|&gt;3
-      (small-strain model not credible) are marked infeasible and excluded
-      from the frontier.</li>
-      <li><strong>Sustainability, honestly:</strong> a lattice puts material only
-      where load paths need it (frontier designs use ρ<sub>rel</sub> ≈ 0.13–0.20,
-      ~20–32 g per sole layer in this model vs a solid slab), and a mono-material
-      TPU part is simpler to recycle than a glued foam stack — but TPU recycling
-      infrastructure is limited and no lifecycle analysis is claimed.</li>
-      <li><strong>Not claimed:</strong> fabricated performance, patient outcomes,
-      injury prevention, or equivalence to finite-element analysis. Next step
-      would be FEA + printed coupons + pedobarography, in that order.</li>
-    </ul>
-  </section>
-</main>
-<footer>LatticeLab · Future Materials Innovation Challenge (GIL) · simulation entry ·
-AI-assisted build, disclosed in README · works fully offline, no API keys</footer>
-<script src="model.js"></script>
-<script src="app.js"></script>
+<script src="src/lib/model.js"></script>
+<script src="src/lib/data.js"></script>
+<script src="src/lib/card.js"></script>
+<script src="src/store.js"></script>
+<script src="src/components/lattice.js"></script>
+<script src="src/components/ui.js"></script>
+<script src="src/components/tour.js"></script>
+<script src="src/pages/mission.js"></script>
+<script src="src/pages/lab.js"></script>
+<script src="src/pages/frontier.js"></script>
+<script src="src/pages/montecarlo.js"></script>
+<script src="src/pages/compare.js"></script>
+<script src="src/pages/method.js"></script>
+<script src="src/pages/export.js"></script>
+<script src="src/main.js"></script>
+<script>if (!window.LL || !window.LL.booted) document.getElementById("fatal").hidden = false;</script>
 </body>
 </html>

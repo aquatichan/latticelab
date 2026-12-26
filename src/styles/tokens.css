@@ -1,0 +1,33 @@
+@font-face {
+  font-family: "Archivo";
+  src: url("../../fonts/Archivo.ttf") format("truetype");
+  font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
+}
+@font-face {
+  font-family: "Plex Mono";
+  src: url("../../fonts/IBMPlexMono-Medium.ttf") format("truetype");
+  font-weight: 400 500; font-display: swap;
+}
+@font-face {
+  font-family: "Plex Mono";
+  src: url("../../fonts/IBMPlexMono-Bold.ttf") format("truetype");
+  font-weight: 600 800; font-display: swap;
+}
+
+:root {
+  --violet: #3d1fd1;
+  --violet-mild: #5b43d6;
+  --violet-soft: #a692ff;
+  --tangerine: #ff6a2b;
+  --tangerine-mark: #e0521a;
+  --stone: #c9c3b6;
+  --stone-dark: #8a8274;
+  --paper: #ffffff;
+  --rule: #dcd9e8;
+  --ink: #17110d;
+  --cream: #fff4e0;
+  --butter: #ffe27a;
+  --words: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --numbers: "Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --gutter: clamp(14px, 3vw, 40px);
+}

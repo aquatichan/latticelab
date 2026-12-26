@@ -4,23 +4,24 @@
  * Analytic Gibson–Ashby re-entrant honeycomb model + documented proxies.
  * No fabrication or clinical claim: every output is a model proxy.
  *
- * Literature-sourced (from the Dec 21, 2026 evidence pack):
- *   - Gibson–Ashby re-entrant relations, incl.
- *     nu12 = cos^2(theta) / ((h/l + sin(theta)) * sin(theta)),
- *     negative for theta < 0; in-plane modulus scales ~(t/l)^3.
- *     (Gibson & Ashby, Cellular Solids; pack links:
- *      https://pmc.ncbi.nlm.nih.gov/articles/PMC3155506/ and
- *      https://scientia.lumenary.academy/en/materials/metamaterials/)
- *   - Auxetic TPU shoe-sole study at cell angles 60/75/90 deg + PU
- *     control, pedobarographic peak pressure + contact area:
- *     https://pmc.ncbi.nlm.nih.gov/articles/PMC11220122/
- *     (pack does not carry its numeric table, so no values from it
- *      are reproduced or claimed here)
- *   - 3D-printed auxetic insole (older adults with diabetes, 7
- *     reentrant structures): mean peak-pressure reduction up to
- *     30.7% vs commercial diabetic insole, +19.7% midfoot contact
- *     area (abstract as indexed in pack; full text UNVERIFIED):
- *     https://www.sciencedirect.com/science/article/pii/S096663622600010X
+ * Literature relations and benchmark:
+ *   - Gibson, L.J., Ashby, M.F., Schajer, G.S., Robertson, C.I. (1982).
+ *     Proc. R. Soc. Lond. A 382(1782), 25-42. doi:10.1098/rspa.1982.0087
+ *   - Gibson, L.J., Ashby, M.F. (1997). Cellular Solids, 2nd ed.,
+ *     Cambridge University Press. ISBN 978-0-521-49911-8
+ *     Re-entrant relations: nu12 = cos^2(theta) / ((h/l + sin(theta)) * sin(theta)),
+ *     negative for theta < 0; in-plane modulus scales as (t/l)^3.
+ *   - Zhang, J. et al. (2024). Front. Public Health 12:1412518.
+ *     doi:10.3389/fpubh.2024.1412518 (3D re-entrant TPU soles at 60/75/90 deg
+ *     and a PU control). Used for design-space motivation only.
+ *   - Ning, K., Kwan, M.-Y., Yick, K.-L. (2026). Gait & Posture 125, 110102.
+ *     doi:10.1016/j.gaitpost.2026.110102 PMID 41570422 (23 older adults with
+ *     diabetes. Body of the paper: forefoot mean peak pressure -30.7% and
+ *     midfoot contact +19.7% vs NO insole; the commercial insole gave -24.6%
+ *     on the same basis. The abstract words it as vs the commercial insole;
+ *     the methods, results and figure 4 do not.) Context only, never validation.
+ *   - Zhang, J. et al. (2024). Appl. Sci. 14(12), 5291. doi:10.3390/app14125291
+ *     (finite-element simulation of TPU midsoles at 60/75/90 deg).
  *
  * Everything else (material moduli, hysteresis, applied pressure,
  * foam-scaling exponent, spreading coefficient, sole volume) is an
@@ -42,14 +43,14 @@
   };
 
   var BENCHMARK = {
-    // Only numeric literature values carried in the evidence pack.
+    // From Ning et al. 2026, results section: forefoot and midfoot, vs no insole.
     peakPressureReductionPct: 30.7,
     midfootContactAreaGainPct: 19.7,
-    source: "3D-printed auxetic insole study, abstract as indexed in pack " +
-      "(full text UNVERIFIED): https://www.sciencedirect.com/science/article/pii/S096663622600010X",
+    source: "Ning, K., Kwan, M.-Y., Yick, K.-L. (2026). Gait & Posture 125, 110102. " +
+      "https://doi.org/10.1016/j.gaitpost.2026.110102",
     caveat: "Different population (older adults with diabetes), different " +
-      "comparator (commercial diabetic insole), measured outcome. Used here " +
-      "only as a cross-study magnitude check, never as validation."
+      "comparator (no insole), measured outcome. Shown for context only, " +
+      "never as validation."
   };
 
   function alphaToTheta(alphaDeg) { return alphaDeg - 90; }
@@ -88,6 +89,20 @@
     nuCap: 2.0             // cap |nu| in proxy; analytic nu can blow up near singularity
   };
 
+  function strainAt(pressureKPa, Eeff_MPa) {
+    return (pressureKPa / 1000) / Eeff_MPa; // MPa / MPa
+  }
+
+  // The screening limits. An empty list means the design is feasible.
+  function constraintFlags(strain, rhoRel, nu12) {
+    var flags = [];
+    if (strain > 0.30) flags.push("bottoming-out risk: strain > 30%");
+    if (strain < 0.02) flags.push("very stiff: strain < 2%");
+    if (rhoRel > 0.35) flags.push("high material use: relative density > 0.35");
+    if (Math.abs(nu12) > 3 + 1e-9) flags.push("analytic |nu| > 3: small-strain model not credible here");
+    return flags;
+  }
+
   /*
    * Evaluate one design. opts may override material parameters for
    * uncertainty sampling (Es_MPa, hyst) and DEFAULTS.
@@ -122,7 +137,7 @@
 
     // Effective compressive modulus proxy (foam-like scaling, illustrative).
     var Eeff_MPa = Es * Math.pow(ga.rhoRel, DEFAULTS.foamExponent);
-    var strain = (pressureKPa / 1000) / Eeff_MPa; // MPa / MPa
+    var strain = strainAt(pressureKPa, Eeff_MPa);
 
     // Peak-pressure proxy: auxetic densification under the loaded zone
     // spreads load (spreading > 1); conventional material concentrates
@@ -148,11 +163,7 @@
     var volumeCm3 = DEFAULTS.soleAreaCm2 * DEFAULTS.soleThicknessCm;
     var massG = ga.rhoRel * volumeCm3 * (mat.density / 1000); // cm3 * g/cm3
 
-    var flags = [];
-    if (strain > 0.30) flags.push("bottoming-out risk: strain > 30%");
-    if (strain < 0.02) flags.push("very stiff: strain < 2%");
-    if (ga.rhoRel > 0.35) flags.push("high material use: relative density > 0.35");
-    if (Math.abs(ga.nu12) > 3) flags.push("analytic |nu| > 3: small-strain model not credible here");
+    var flags = constraintFlags(strain, ga.rhoRel, ga.nu12);
 
     return {
       alphaDeg: design.alphaDeg, thetaDeg: theta,
@@ -163,7 +174,7 @@
       peakPressureKPa: peakPressureKPa,
       peakReductionVsAppliedPct: 100 * (1 - peakPressureKPa / pressureKPa),
       energyReturnPct: energyReturnPct, massG: massG,
-      feasible: strain <= 0.30 && strain >= 0.02 && ga.rhoRel <= 0.35 && Math.abs(ga.nu12) <= 3,
+      feasible: flags.length === 0,
       flags: flags
     };
   }
@@ -245,23 +256,26 @@
   function uncertainty(design, n, seed, opts) {
     n = n || 400; seed = seed == null ? 42 : seed;
     var rng = mulberry32(seed);
-    var peaks = [], energies = [], feasible = 0, ok = 0;
+    var peaks = [], energies = [], samples = [], feasible = 0, ok = 0;
     for (var i = 0; i < n; i++) {
       var p = perturb(design, rng, opts);
       try {
         var r = evaluate(p.design, p.opts);
         peaks.push(r.peakPressureKPa); energies.push(r.energyReturnPct);
+        samples.push([r.peakPressureKPa, r.energyReturnPct, r.feasible]);
         if (r.feasible) feasible++;
         ok++;
       } catch (e) { /* perturbed into singularity guard: counted below */ }
     }
     peaks.sort(function (a, b) { return a - b; });
     energies.sort(function (a, b) { return a - b; });
-    return {
+    var out = {
       n: n, evaluated: ok, feasibleFraction: ok ? feasible / ok : 0,
       peakPressureKPa: { p10: percentile(peaks, 0.10), median: percentile(peaks, 0.50), p90: percentile(peaks, 0.90) },
       energyReturnPct: { p10: percentile(energies, 0.10), median: percentile(energies, 0.50), p90: percentile(energies, 0.90) }
     };
+    if (opts && opts.keepSamples) out.samples = samples;
+    return out;
   }
 
   /*
@@ -314,7 +328,119 @@
     };
   }
 
+  // ---- State, kinematics and audit functions that drive the UI ----
+
+  /*
+   * Everything the interface needs for one design at one load.
+   * regime: "auxetic" (nu<0), "conventional" (nu>0) or "abstain" (any
+   * screening limit, or geometry the analytic model excludes).
+   * Above 90 deg only geometry, nu and strain are reported: the screen never
+   * scored those angles, so proxies is null.
+   */
+  function stateAt(design, pressureKPa) {
+    var theta = alphaToTheta(design.alphaDeg);
+    var s = {
+      thetaDeg: theta, nu12: null, strain: null, rhoRel: null,
+      proxies: null, reasons: [], regime: "abstain"
+    };
+    try {
+      if (design.alphaDeg <= 90) {
+        var r = evaluate(design, { pressureKPa: pressureKPa });
+        s.proxies = r; s.nu12 = r.nu12; s.strain = r.strain; s.rhoRel = r.rhoRel;
+        s.reasons = r.flags;
+      } else {
+        var ga = gibsonAshby(theta, design.hOverL, design.tOverL);
+        var mat = MATERIALS[design.material];
+        s.nu12 = ga.nu12; s.rhoRel = ga.rhoRel;
+        s.strain = strainAt(pressureKPa, mat.Es_MPa * Math.pow(ga.rhoRel, DEFAULTS.foamExponent));
+        s.reasons = constraintFlags(s.strain, ga.rhoRel, ga.nu12);
+      }
+    } catch (e) {
+      s.reasons = [e.message];
+      return s;
+    }
+    if (!s.reasons.length) s.regime = s.nu12 < 0 ? "auxetic" : "conventional";
+    return s;
+  }
+
+  // Tensile strain at which the inclined ribs are straight along the load.
+  function maxStretch(thetaDeg) { return 1 / Math.cos(thetaDeg * Math.PI / 180) - 1; }
+
+  /*
+   * Rigid-rib (hinging) kinematics, loaded along the direction that pairs
+   * with nu12. Its small-strain slope equals the Gibson-Ashby nu12.
+   * strain > 0 is compression, strain < 0 is tension; tension stops where
+   * the ribs are straight, because rib stretching is not modeled.
+   */
+  function squeeze(thetaDeg, hOverL, strain) {
+    var th = thetaDeg * Math.PI / 180;
+    if (Math.abs(th) < 1e-9) {
+      return { thetaDeg: 0, heightScale: 1 - strain, widthScale: 1 + 0.3 * strain };
+    }
+    strain = Math.max(strain, -maxStretch(thetaDeg));
+    var c = Math.min(1, Math.cos(th) * (1 - strain));
+    var th2 = (th < 0 ? -1 : 1) * Math.acos(c);
+    return {
+      thetaDeg: th2 * 180 / Math.PI,
+      heightScale: 1 - strain,
+      widthScale: (hOverL + Math.sin(th2)) / (hOverL + Math.sin(th))
+    };
+  }
+
+  function pickDesign(r) {
+    return { alphaDeg: r.alphaDeg, tOverL: r.tOverL, hOverL: r.hOverL, material: r.material };
+  }
+
+  // Every number quoted on screen, computed from the screen itself.
+  function facts() {
+    var grid = screenGrid();
+    var feas = grid.filter(function (r) { return r.feasible; });
+    var front = paretoFrontier(feas);
+    var bench = benchmarkCheck();
+    var among = frontierStability(front.map(pickDesign), 300, 7);
+    var all = frontierStability(feas.map(pickDesign), 300, 7);
+    var controls = feas.filter(function (r) { return r.alphaDeg === 90; });
+    var range = function (xs) { return [Math.min.apply(null, xs), Math.max.apply(null, xs)]; };
+    var atBeta = [0.3, 0.7].map(function (beta) {
+      var best = screenGrid({ spreadingBeta: beta })
+        .filter(function (r) { return r.feasible && r.nu12 < 0; })
+        .reduce(function (a, b) { return b.peakPressureKPa < a.peakPressureKPa ? b : a; });
+      var control = evaluate(pickDesign(bench.control), { spreadingBeta: beta });
+      return 100 * (1 - best.peakPressureKPa / control.peakPressureKPa);
+    });
+    var combos = 3 * 7 * 5 * 3; // materials x angles x t/l x h/l in screenGrid
+    var designs = front.map(function (r, i) {
+      var key = JSON.stringify(pickDesign(r));
+      var inAll = all.filter(function (s) { return JSON.stringify(s.design) === key; })[0];
+      return {
+        result: r, design: pickDesign(r),
+        reductionPct: 100 * (1 - r.peakPressureKPa / bench.control.peakPressureKPa),
+        stabilityAmongFrontier: among[i].frontierFrequency,
+        stabilityAmongFeasible: inAll.frontierFrequency,
+        mc: uncertainty(pickDesign(r), 400, 42, { keepSamples: true })
+      };
+    });
+    // Lowest-pressure frontier design that stayed inside the limits in every draw.
+    var sturdy = designs.filter(function (d) { return d.mc.feasibleFraction === 1; })[0];
+    return {
+      best: designs[0], sturdy: sturdy,
+      combos: combos, excluded: combos - grid.length, evaluated: grid.length,
+      feasible: feas.length, feasiblePoints: feas,
+      peakRangeKPa: range(front.map(function (r) { return r.peakPressureKPa; })),
+      energyRangePct: range(front.map(function (r) { return r.energyReturnPct; })),
+      bestPeakKPa: bench.best.peakPressureKPa, controlPeakKPa: bench.control.peakPressureKPa,
+      reductionPct: bench.modelReductionPct,
+      controlCount: controls.length,
+      reductionAcrossControlsPct: range(controls.map(function (c) {
+        return 100 * (1 - bench.best.peakPressureKPa / c.peakPressureKPa);
+      })),
+      reductionAcrossBetaPct: atBeta,
+      frontier: designs
+    };
+  }
+
   var api = {
+    stateAt: stateAt, squeeze: squeeze, maxStretch: maxStretch, facts: facts,
     MATERIALS: MATERIALS, BENCHMARK: BENCHMARK, DEFAULTS: DEFAULTS,
     alphaToTheta: alphaToTheta, gibsonAshby: gibsonAshby,
     evaluate: evaluate, screenGrid: screenGrid,
