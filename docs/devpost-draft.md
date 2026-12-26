@@ -117,7 +117,7 @@ Solo simulation project by Aaron Qin. Thermyx, a team smart-insole project, was 
 
 ## AI tools
 
-The first version was built with Muse under my direction. This app, its added tests and its documents were built with Claude (Anthropic), also under my direction, including a separate Claude review that tried to break its claims. GPT gave design direction; no GPT image is used.
+The first version was built with Muse under my direction. This app, its added tests and its documents were built with Claude (Anthropic), also under my direction, including a separate Claude review that tried to break its claims. GPT gave design direction; no GPT image is used. The narration in the demo video is a voice made with ElevenLabs.
 
 ## References
 

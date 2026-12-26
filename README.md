@@ -142,6 +142,7 @@ LatticeLab's aim is narrower: a screen you can read and check in a browser.
 - **AI:** the first version was built with Muse under Aaron's direction. This
   app, its added tests and these documents were built with Claude (Anthropic),
   also under Aaron's direction. GPT gave design direction; no GPT image is used.
+  The demo video's narration is a voice made with ElevenLabs.
 - **Prior work:** Thermyx, a team smart-insole project, is inspiration only. No
   team code or designs are used.
 - **External components:** Archivo and IBM Plex Mono typefaces, SIL Open Font
