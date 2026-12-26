@@ -4,6 +4,8 @@ A 3D-printed insole has an inner lattice pattern, and there are many ways to sha
 
 **Track:** Computational Materials Science
 
+**Try it:** https://latticelab-virid.vercel.app
+
 ## Innovation
 The patterns include "auxetic" ones, which get wider when stretched. You can drag one and watch it happen, then see every design plotted, including the ones that fail and why. The output is a print order, not one winner. Computer screening of insole lattices is not new (Lu et al. 2025, doi.org/10.1016/j.jbiomech.2025.112674; Zhang X. et al. 2025, doi.org/10.1177/09544119251350412), and both go further than this. Ours is a small screen you can read, poke and check.
 

@@ -1,5 +1,7 @@
 # LatticeLab
 
+**Try it:** https://latticelab-virid.vercel.app
+
 LatticeLab screens 300 auxetic and control insole lattices and shortlists the 8
 on the Pareto frontier — simulation proxies, no fabricated part, no clinical
 claim.
